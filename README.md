@@ -39,6 +39,7 @@ The agent copies the mod into the app home and points your personal layout's Fil
 
 ```sh
 mkdir -p ~/.config/herdr-app/mods
+rm -rf ~/.config/herdr-app/mods/files-toolkit
 cp -R mods/files-toolkit ~/.config/herdr-app/mods/
 ```
 
@@ -61,8 +62,10 @@ herdr-app do layout.switch '{"name":"my-layout"}'
 1. Copy the mod into the app home:
 
 ```powershell
-New-Item -ItemType Directory -Force "$env:USERPROFILE\.config\herdr-app\mods" | Out-Null
-Copy-Item -Recurse -Force ".\mods\files-toolkit" "$env:USERPROFILE\.config\herdr-app\mods\files-toolkit"
+$dest = "$env:USERPROFILE\.config\herdr-app\mods\files-toolkit"
+New-Item -ItemType Directory -Force (Split-Path $dest) | Out-Null
+if (Test-Path $dest) { Remove-Item -Recurse -Force $dest }
+Copy-Item -Recurse -Force ".\mods\files-toolkit" $dest
 ```
 
 2. Create a personal layout if you use the read-only main layout:
