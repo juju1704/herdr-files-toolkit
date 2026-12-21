@@ -19,7 +19,39 @@ Planned additions toward a full file-manager panel: new file/folder, rename, dup
 
 ## Install
 
-On any OS (Linux, macOS, Windows), the easiest way is to ask an agent running Herdr. Paste this line into Herdr:
+### npm — macOS / Windows / Linux (recommended)
+
+One command, no admin rights and no build step. Requires Node.js 18+:
+
+```sh
+npx herdr-files-toolkit
+```
+
+Pin the version if you want to review it first or keep an existing install unchanged:
+
+```sh
+npx herdr-files-toolkit@0.1.0
+```
+
+It copies `mods/files-toolkit/` into the Herdr app home and creates a personal `files-toolkit` layout from `layouts/main.json` with the Files panel switched to this mod. Then switch to it with:
+
+```sh
+herdr-app do layout.switch '{"name":"files-toolkit"}'
+```
+
+Options: `--layout <name>` points an existing personal layout at `files-toolkit` instead of creating one, `--no-layout` only copies the mod, `--dry-run` prints changes, `--uninstall` removes the mod folder.
+
+### Security
+
+- **Zero dependencies and no lifecycle scripts:** running `npx herdr-files-toolkit` executes only `bin/herdr-files-toolkit.mjs`, which uses Node built-ins to copy bundled text files. It makes no network requests and starts no child processes.
+- **Small reviewed package:** the npm tarball contains only `bin/` (installer JS), `mods/files-toolkit/` (JS and SVG), `README.md`, `RECIPE.md`, `preview.png` and `LICENSE`.
+- **Published from GitHub Actions with provenance:** releases are built and published by `.github/workflows/publish.yml` with npm provenance attestations tied to this repository and commit. Check `npm view herdr-files-toolkit dist.attestations`.
+- **No writes outside Herdr's app home:** the installer only touches `mods/files-toolkit` and, unless `--no-layout` is given, `layouts/files-toolkit.json` (or the layout explicitly named with `--layout`). It never edits Herdr's shipped `main` layout or other personal layouts.
+- **Account hardening:** the package is published using npm Two-Factor Authentication and, after the first publish, npm Trusted Publishing (short-lived OIDC tokens) with token-based publishing disabled.
+
+### Install through Herdr's agent (alternative)
+
+On any OS (Linux, macOS, Windows), ask an agent running Herdr:
 
 ```text
 Read ~/.config/herdr-app/AGENTS.md, then add this mod: herdr.dev/mods/juju1704/herdr-files-toolkit

@@ -1,8 +1,38 @@
 {
   "name": "herdr-files-toolkit",
-  "private": true,
+  "version": "0.1.0",
+  "description": "Herdr Files Toolkit mod: multi-select, range selection and copy paths in the Files panel, installed with one command on macOS, Windows and Linux.",
+  "license": "Apache-2.0",
   "type": "module",
+  "bin": {
+    "herdr-files-toolkit": "bin/herdr-files-toolkit.mjs"
+  },
+  "files": [
+    "bin",
+    "mods/files-toolkit",
+    "README.md",
+    "RECIPE.md",
+    "preview.png",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "test": "bun test tests"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/juju1704/herdr-files-toolkit.git"
+  },
+  "homepage": "https://github.com/juju1704/herdr-files-toolkit",
+  "bugs": {
+    "url": "https://github.com/juju1704/herdr-files-toolkit/issues"
+  },
+  "keywords": [
+    "herdr",
+    "herdr-mod",
+    "files",
+    "clipboard"
+  ]
 }
