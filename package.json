@@ -1,6 +1,7 @@
 {
   "name": "herdr-files-toolkit",
   "version": "0.1.0",
+  "private": true,
   "description": "Herdr Files Toolkit mod: multi-select, range selection and copy paths in the Files panel, installed with one command on macOS, Windows and Linux.",
   "license": "Apache-2.0",
   "type": "module",

@@ -19,35 +19,49 @@ Planned additions toward a full file-manager panel: new file/folder, rename, dup
 
 ## Install
 
-### npm — macOS / Windows / Linux (recommended)
+### GitHub Releases — macOS / Windows / Linux (recommended)
 
-One command, no admin rights and no build step. Requires Node.js 18+:
+One universal ZIP, no account or login needed to download, and no native binary inside.
+
+1. Download `herdr-files-toolkit-v0.1.0.zip` and `SHA256SUMS` from [Releases](https://github.com/juju1704/herdr-files-toolkit/releases/latest).
+2. Verify the checksum — macOS:
 
 ```sh
-npx herdr-files-toolkit
+shasum -a 256 -c SHA256SUMS
 ```
 
-Pin the version if you want to review it first or keep an existing install unchanged:
+Windows PowerShell:
 
-```sh
-npx herdr-files-toolkit@0.1.0
+```powershell
+$zip = Get-ChildItem .\herdr-files-toolkit-*.zip | Select-Object -First 1
+$expected = (Select-String -Path .\SHA256SUMS -SimpleMatch $zip.Name).Line.Split()[0]
+(Get-FileHash $zip.FullName -Algorithm SHA256).Hash.ToLower() -eq $expected
 ```
 
-It copies `mods/files-toolkit/` into the Herdr app home and creates a personal `files-toolkit` layout from `layouts/main.json` with the Files panel switched to this mod. Then switch to it with:
+Optional stronger check with GitHub CLI (verifies the Sigstore build attestation from GitHub Actions):
 
 ```sh
+gh attestation verify herdr-files-toolkit-v0.1.0.zip --repo juju1704/herdr-files-toolkit
+```
+
+3. Extract the ZIP and install from the extracted folder. Requires Node.js 18+ (the installer is offline and uses only Node built-ins):
+
+```sh
+node bin/herdr-files-toolkit.mjs
 herdr-app do layout.switch '{"name":"files-toolkit"}'
 ```
 
-Options: `--layout <name>` points an existing personal layout at `files-toolkit` instead of creating one, `--no-layout` only copies the mod, `--dry-run` prints changes, `--uninstall` removes the mod folder.
+This copies `mods/files-toolkit/` into the Herdr app home and creates a personal `files-toolkit` layout from `layouts/main.json` with the Files panel switched to this mod. The same commands work on Windows PowerShell (or run with forward slashes). Options: `--layout <name>` points an existing personal layout at `files-toolkit` instead of creating one, `--no-layout` only copies the mod, `--dry-run` prints changes, `--uninstall` removes the mod folder.
+
+Without Node, extract the ZIP and copy `mods/files-toolkit/` manually using the platform steps below.
 
 ### Security
 
-- **Zero dependencies and no lifecycle scripts:** running `npx herdr-files-toolkit` executes only `bin/herdr-files-toolkit.mjs`, which uses Node built-ins to copy bundled text files. It makes no network requests and starts no child processes.
-- **Small reviewed package:** the npm tarball contains only `bin/` (installer JS), `mods/files-toolkit/` (JS and SVG), `README.md`, `RECIPE.md`, `preview.png` and `LICENSE`.
-- **Published from GitHub Actions with provenance:** releases are built and published by `.github/workflows/publish.yml` with npm provenance attestations tied to this repository and commit. Check `npm view herdr-files-toolkit dist.attestations`.
-- **No writes outside Herdr's app home:** the installer only touches `mods/files-toolkit` and, unless `--no-layout` is given, `layouts/files-toolkit.json` (or the layout explicitly named with `--layout`). It never edits Herdr's shipped `main` layout or other personal layouts.
-- **Account hardening:** the package is published using npm Two-Factor Authentication and, after the first publish, npm Trusted Publishing (short-lived OIDC tokens) with token-based publishing disabled.
+- **No npm account, token or registry needed.** Everything comes from this public GitHub repository's Releases, built by `.github/workflows/release.yml` from the pushed tag commit.
+- **Integrity you can verify:** every release ships `SHA256SUMS` and a GitHub artifact attestation signed with a short-lived Sigstore certificate (`actions/attest`), verifiable with `gh attestation verify <zip> --repo juju1704/herdr-files-toolkit`.
+- **Text-only archive:** the ZIP contains only `mods/files-toolkit/` (JS and SVG), `bin/herdr-files-toolkit.mjs` (plain Node.js), `README.md`, `RECIPE.md`, `preview.png`, `LICENSE` and `package.json` — no executables, DLLs, native modules, dependencies or lifecycle scripts. Extracting it runs nothing.
+- **Offline installer, narrow writes:** the optional installer uses only Node built-ins, makes no network requests and starts no child processes. It only writes `mods/files-toolkit` and, unless `--no-layout` is given, `layouts/files-toolkit.json` (or the layout explicitly named with `--layout`). It never edits Herdr's shipped `main` layout or other personal layouts.
+- **Hardened workflow:** actions are pinned to commit SHAs, checkout does not persist credentials, the release job has only `contents: write`, `id-token: write`, `attestations: write` and `artifact-metadata: write`. No repository secrets are used.
 
 ### Install through Herdr's agent (alternative)
 
