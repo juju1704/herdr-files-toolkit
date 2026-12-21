@@ -19,15 +19,29 @@ Planned additions toward a full file-manager panel: new file/folder, rename, dup
 
 ## Install
 
-Ask an agent running Herdr:
+On any OS (Linux, macOS, Windows), the easiest way is to ask an agent running Herdr. Paste this line into Herdr:
+
+```text
+Read ~/.config/herdr-app/AGENTS.md, then add this mod: herdr.dev/mods/juju1704/herdr-files-toolkit
+```
+
+Before the gallery lists it, use the GitHub URL instead:
 
 ```text
 Read ~/.config/herdr-app/AGENTS.md, then add this mod: https://github.com/juju1704/herdr-files-toolkit
 ```
 
-Manual install:
+The agent copies the mod into the app home and points your personal layout's Files block at `files-toolkit`; no rebuild or restart is needed.
 
-1. Copy `mods/files-toolkit/` into `~/.config/herdr-app/mods/files-toolkit/`.
+### Manual install — macOS / Linux
+
+1. Copy the mod into the app home:
+
+```sh
+mkdir -p ~/.config/herdr-app/mods
+cp -R mods/files-toolkit ~/.config/herdr-app/mods/
+```
+
 2. Create a personal layout if you use the read-only main layout:
 
 ```sh
@@ -42,7 +56,30 @@ herdr-app check ~/.config/herdr-app/mods/files-toolkit
 herdr-app do layout.switch '{"name":"my-layout"}'
 ```
 
-The app home is `~/.config/herdr-app` on every OS (on Windows, under your user profile). `_HERDR_APP_HOME` or `XDG_CONFIG_HOME` changes it.
+### Manual install — Windows (PowerShell)
+
+1. Copy the mod into the app home:
+
+```powershell
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.config\herdr-app\mods" | Out-Null
+Copy-Item -Recurse -Force ".\mods\files-toolkit" "$env:USERPROFILE\.config\herdr-app\mods\files-toolkit"
+```
+
+2. Create a personal layout if you use the read-only main layout:
+
+```powershell
+herdr-app do layout.clone '{"name":"main","as":"my-layout"}'
+```
+
+3. In `%USERPROFILE%\.config\herdr-app\layouts\my-layout.json`, find the Files pane block whose `"mod"` is `"files"` and change it to `"files-toolkit"`.
+4. Check the mod and switch layout:
+
+```powershell
+herdr-app check "$env:USERPROFILE\.config\herdr-app\mods\files-toolkit"
+herdr-app do layout.switch '{"name":"my-layout"}'
+```
+
+The app home is `~/.config/herdr-app` on every OS (on Windows: `%USERPROFILE%\.config\herdr-app`). `HERDR_APP_HOME` or `XDG_CONFIG_HOME` changes it. The mod uses only Herdr's mod API and `sh`/PowerShell/git, so the same folder runs on macOS, Windows and Linux; on macOS use Cmd-click/Cmd+A/Cmd+C, on Windows/Linux Ctrl-click/Ctrl+A/Ctrl+C.
 
 ## Shortcuts
 
